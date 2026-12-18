@@ -26,21 +26,3 @@
 .station-details tr:last-child td {
   border-bottom: none;
 }
-
-.station-details a {
-  display: inline-block;
-  margin-left: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background-color: var(--primary-blue);
-  color: white;
-  text-decoration: none;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
-  transition: all var(--transition-base);
-}
-
-.station-details a:hover {
-  background-color: #3d8fd9;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}

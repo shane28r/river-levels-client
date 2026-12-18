@@ -1,4 +1,4 @@
-import { subDays } from 'date-fns';
+import { subHours } from 'date-fns';
 import { useCallback, useMemo } from 'react';
 import { Chart } from 'react-google-charts';
 import { problemMessage } from '../../api/errors';
@@ -8,19 +8,20 @@ import { valueAxisTitle } from '../../lib/axis';
 import type { Measure } from '../../types/station';
 import ErrorMessage from '../common/ErrorMessage';
 import LoadingSpinner from '../common/LoadingSpinner';
+import UnitNote from '../common/UnitNote';
 import './CurrentReadingsGraph.css';
 
-const DAYS = 7;
+const HOURS = 48;
 const EA_SERVICE = 'the Environment Agency service';
 
 interface CurrentReadingsGraphProps {
   measure: Measure;
 }
 
-/** The last seven days of one measure, straight from the Environment Agency. */
+/** The last 48 hours of one measure, straight from the Environment Agency. */
 const CurrentReadingsGraph = ({ measure }: CurrentReadingsGraphProps) => {
   const request = useCallback(
-    (signal: AbortSignal) => getRecentReadings(measure.id, subDays(new Date(), DAYS), signal),
+    (signal: AbortSignal) => getRecentReadings(measure.id, subHours(new Date(), HOURS), signal),
     [measure.id],
   );
   const readings = useApiRequest(measure.id, request);
@@ -48,7 +49,7 @@ const CurrentReadingsGraph = ({ measure }: CurrentReadingsGraphProps) => {
     );
   }
   if (readings.data.length === 0) {
-    return <p className="graph-message">No readings in the last seven days.</p>;
+    return <p className="graph-message">No readings in the last 48 hours.</p>;
   }
 
   const data = [
@@ -58,6 +59,7 @@ const CurrentReadingsGraph = ({ measure }: CurrentReadingsGraphProps) => {
   return (
     <div className="graph-container">
       <Chart chartType="LineChart" width="100%" height="400px" data={data} options={options} />
+      <UnitNote unit={measure.unit} />
     </div>
   );
 };

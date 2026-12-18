@@ -1,5 +1,5 @@
-import { GeoJsonLayer } from '@deck.gl/layers';
 import type { PickingInfo } from '@deck.gl/core';
+import { IconLayer } from '@deck.gl/layers';
 import { MapboxOverlay, type MapboxOverlayProps } from '@deck.gl/mapbox';
 import { Map, Popup, useControl } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -8,45 +8,34 @@ import { Link, useSearchParams } from 'react-router';
 import { problemMessage } from '../../api/errors';
 import { getStations } from '../../api/stationApi';
 import { useApiRequest } from '../../hooks/useApiRequest';
+import { useHoverPopup } from '../../hooks/useHoverPopup';
+import { MAP_STYLE_URL, STATION_ZOOM } from '../../lib/mapView';
+import { STATION_TYPES, stationTypeOf, type StationType } from '../../lib/stationTypes';
 import type { Station } from '../../types/station';
 import ErrorMessage from '../common/ErrorMessage';
+import StationMapKey from './StationMapKey';
 import './StationMap.css';
 
-type Rgb = [number, number, number];
-
-/** Point colour by what a station measures first. */
-const PARAMETER_COLOURS: Record<string, Rgb> = {
-  level: [255, 0, 0],
-  flow: [0, 255, 0],
-  rainfall: [0, 0, 255],
-};
-const DEFAULT_COLOUR: Rgb = [128, 128, 128];
-
-interface StationProperties {
+interface StationPoint {
   reference: string;
   label: string;
-  colour: Rgb;
+  /** Longitude, latitude. */
+  position: [number, number];
+  type: StationType;
 }
 
-type StationFeature = GeoJSON.Feature<GeoJSON.Point, StationProperties>;
-
 const UK_VIEW = { latitude: 54, longitude: -1, zoom: 5 };
-const STATION_ZOOM = 12;
 
-const toFeatureCollection = (
-  stations: Station[],
-): GeoJSON.FeatureCollection<GeoJSON.Point, StationProperties> => ({
-  type: 'FeatureCollection',
-  features: stations.map((station) => ({
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [station.lon, station.lat] },
-    properties: {
-      reference: station.reference,
-      label: station.label,
-      colour: PARAMETER_COLOURS[station.measures[0]?.parameter ?? ''] ?? DEFAULT_COLOUR,
-    },
-  })),
-});
+/** Icons are drawn at 64 px in the atlas so they stay sharp on high-density screens. */
+const ICON_SIZE = 64;
+
+const toPoints = (stations: Station[]): StationPoint[] =>
+  stations.map((station) => ({
+    reference: station.reference,
+    label: station.label,
+    position: [station.lon, station.lat],
+    type: stationTypeOf(station.measures[0]?.parameter),
+  }));
 
 /** A finite number from a query parameter, or undefined. */
 const coordinate = (value: string | null): number | undefined => {
@@ -73,24 +62,31 @@ const StationMap = () => {
       ? { latitude, longitude, zoom: STATION_ZOOM }
       : UK_VIEW;
   });
-  const [hovered, setHovered] = useState<StationFeature | null>(null);
+  const { item: hovered, hover, popupHandlers } = useHoverPopup<StationPoint>();
   const stations = useApiRequest('stations', getStations);
 
   const layer = useMemo(
     () =>
-      new GeoJsonLayer<StationProperties>({
+      new IconLayer<StationPoint>({
         id: 'stations',
-        data: stations.status === 'success' ? toFeatureCollection(stations.data) : [],
-        stroked: false,
-        filled: true,
-        pointType: 'circle',
-        getFillColor: (feature) => feature.properties.colour,
-        getPointRadius: 500,
-        pointRadiusScale: 0.3,
+        data: stations.status === 'success' ? toPoints(stations.data) : [],
+        getPosition: (point) => point.position,
+        getIcon: (point) => ({
+          id: point.type,
+          url: STATION_TYPES[point.type].iconUrl,
+          width: ICON_SIZE,
+          height: ICON_SIZE,
+          anchorY: ICON_SIZE / 2,
+        }),
+        // Grows with the map, but stays readable across the UK and small when zoomed in.
+        sizeUnits: 'meters',
+        getSize: 1500,
+        sizeMinPixels: 12,
+        sizeMaxPixels: 28,
         pickable: true,
-        onHover: (info: PickingInfo<StationFeature>) => setHovered(info.object ?? null),
+        onHover: (info: PickingInfo<StationPoint>) => hover(info.object ?? null),
       }),
-    [stations],
+    [stations, hover],
   );
 
   return (
@@ -105,25 +101,28 @@ const StationMap = () => {
       )}
       <Map
         initialViewState={initialView}
-        mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+        mapStyle={MAP_STYLE_URL}
         cursor={hovered ? 'pointer' : 'grab'}
       >
         <DeckGLOverlay layers={[layer]} />
         {hovered && (
           <Popup
-            longitude={hovered.geometry.coordinates[0] ?? 0}
-            latitude={hovered.geometry.coordinates[1] ?? 0}
+            longitude={hovered.position[0]}
+            latitude={hovered.position[1]}
             anchor="bottom-right"
+            offset={8}
             closeButton={false}
+            closeOnClick={false}
           >
-            <div className="station-popup">
-              <Link to={`/station?ref=${encodeURIComponent(hovered.properties.reference)}`}>
-                {hovered.properties.label}
+            <div className="station-popup" {...popupHandlers}>
+              <Link to={`/station?ref=${encodeURIComponent(hovered.reference)}`}>
+                {hovered.label}
               </Link>
             </div>
           </Popup>
         )}
       </Map>
+      <StationMapKey />
     </div>
   );
 };

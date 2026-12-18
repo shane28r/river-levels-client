@@ -11,6 +11,13 @@ vi.mock('../../components/current-readings-graph/CurrentReadingsGraph', () => ({
 vi.mock('../../components/daily-readings-graph/DailyReadingsGraph', () => ({
   default: () => <div>daily readings graph</div>,
 }));
+vi.mock('../../components/location-map/LocationMap', () => ({
+  default: ({ lat, lon, type }: { lat: number; lon: number; type: string }) => (
+    <div>
+      location map {lat}, {lon} ({type})
+    </div>
+  ),
+}));
 
 const renderAt = (url: string) =>
   render(
@@ -34,6 +41,19 @@ describe('StationPage', () => {
     expect(screen.getByText('current readings graph')).toBeInTheDocument();
     expect(screen.getByText('daily readings graph')).toBeInTheDocument();
     expect(getStation).toHaveBeenCalledWith('e 1', expect.any(AbortSignal));
+  });
+
+  it('shows a location map for a station with a location', async () => {
+    vi.spyOn(stationApi, 'getStation').mockResolvedValue(milford);
+    renderAt('/station?ref=E1');
+    expect(await screen.findByText('location map 52.79, -2.03 (level)')).toBeInTheDocument();
+  });
+
+  it('shows no location map for a station without one', async () => {
+    vi.spyOn(stationApi, 'getStation').mockResolvedValue({ ...milford, location: null });
+    renderAt('/station?ref=E1');
+    expect(await screen.findByRole('heading', { name: 'Milford' })).toBeInTheDocument();
+    expect(screen.queryByText(/location map/)).not.toBeInTheDocument();
   });
 
   it('says when a station has no measures', async () => {

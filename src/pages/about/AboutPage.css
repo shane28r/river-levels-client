@@ -24,6 +24,27 @@
   margin-bottom: var(--spacing-md);
 }
 
+.about-content h2 {
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+  margin: var(--spacing-md) 0 var(--spacing-xs);
+}
+
+.about-list {
+  margin: 0 0 var(--spacing-md);
+  padding-left: var(--spacing-md);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.about-list li {
+  margin-bottom: var(--spacing-xs);
+}
+
+.about-list strong {
+  color: var(--text-primary);
+}
+
 /* Responsive Design */
 @media (max-width: 640px) {
   .about-page {

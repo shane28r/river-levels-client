@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { problemMessage } from '../../api/errors';
 import { selectMeasure } from '../../api/measures';
@@ -9,9 +9,13 @@ import CurrentReadingsGraph from '../../components/current-readings-graph/Curren
 import DailyReadingsGraph from '../../components/daily-readings-graph/DailyReadingsGraph';
 import StationDetails from '../../components/station-details/StationDetails';
 import { useApiRequest } from '../../hooks/useApiRequest';
+import { stationTypeOf } from '../../lib/stationTypes';
 import './StationPage.css';
 
 const RIVER_LEVELS_SERVICE = 'the River Levels service';
+
+// The map library is large, so it loads only for a station that has a location.
+const LocationMap = lazy(() => import('../../components/location-map/LocationMap'));
 
 const StationPage = () => {
   const [searchParams] = useSearchParams();
@@ -59,11 +63,21 @@ const StationPage = () => {
       <section className="station-panel">
         <h2>{details.label}</h2>
         <StationDetails station={details} measure={measure} />
+        {details.location && (
+          <Suspense fallback={<LoadingSpinner />}>
+            <LocationMap
+              lat={details.location.lat}
+              lon={details.location.lon}
+              label={details.label}
+              type={stationTypeOf(details.measures[0]?.parameter)}
+            />
+          </Suspense>
+        )}
       </section>
       {measure ? (
         <>
           <section className="station-panel">
-            <h2>Last seven days</h2>
+            <h2>Last 48 hours</h2>
             <CurrentReadingsGraph measure={measure} />
           </section>
           <section className="station-panel station-panel--wide">

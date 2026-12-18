@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { unitInfo } from '../../lib/units';
 import type { Measure, StationDetails as Details } from '../../types/station';
 import './StationDetails.css';
 
@@ -8,16 +8,19 @@ interface StationDetailsProps {
   measure: Measure | undefined;
 }
 
-const withUnit = (value: number, unit: string | null | undefined) =>
-  unit ? `${value} ${unit}` : String(value);
-
+/** For example "0.1 m to 1.2 m". */
 const typicalRangeText = (range: Details['typicalRange'], unit: string | null | undefined) => {
   if (!range || (range.low === null && range.high === null)) {
     return null;
   }
-  const low = range.low === null ? '?' : withUnit(range.low, unit);
-  const high = range.high === null ? '?' : withUnit(range.high, unit);
-  return `${low} to ${high}`;
+  const info = unitInfo(unit ?? null);
+  const withUnit = (value: number | null) => {
+    if (value === null) {
+      return '?';
+    }
+    return info ? `${value} ${info.symbol}` : String(value);
+  };
+  return `${withUnit(range.low)} to ${withUnit(range.high)}`;
 };
 
 /** A table of what is known about a station. Missing values are left out. */
@@ -30,15 +33,7 @@ const StationDetails = ({ station, measure }: StationDetailsProps) => {
     ['Town', station.town],
     ['Area', station.eaArea],
     ['Region', station.eaRegion],
-    [
-      'Location',
-      location && (
-        <>
-          {location.lat}, {location.lon}{' '}
-          <Link to={`/map?lat=${location.lat}&lon=${location.lon}`}>Show on map</Link>
-        </>
-      ),
-    ],
+    ['Location', location && `${location.lat}, ${location.lon}`],
     ['Typical range', typicalRangeText(station.typicalRange, measure?.unit)],
   ];
 

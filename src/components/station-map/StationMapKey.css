@@ -1,0 +1,26 @@
+/* Bottom-left, clear of the attribution (bottom-right) and the zoom controls. */
+.station-map-key {
+  position: absolute;
+  left: var(--spacing-sm);
+  bottom: var(--spacing-md);
+  z-index: 1;
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  list-style: none;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.station-map-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 2px 0;
+}
+
+.station-map-key img {
+  flex: none;
+}
