@@ -1,11 +1,12 @@
 # River Levels client
 
-A React app for exploring the Environment Agency's river, groundwater and rainfall monitoring stations in England. It shows every station on a map, and for each station its details, its readings over the last seven days, and the highest reading of each day over any 12-month window since January 2022.
+A React app for exploring the Environment Agency's river, groundwater and rainfall monitoring stations in England. It shows every station on a map, and for each station its details, its readings over the last 48 hours, and the highest reading of each day over any 12-month window since January 2022.
 
 ## Features
 
-- **Map** of every station with a location, coloured by what it measures (level, flow or rainfall). Hover a station to get a link to its page.
-- **Station page** with the station's details (river, town, area, typical range), a graph of the last seven days, and a graph of daily maxima you can move a month at a time.
+- **Map** of every station with a location, each drawn as an icon for what it measures (river level, flow, rainfall or other), with a key. Hover a station to get a link to its page; the link stays open long enough to reach it.
+- **Station page** with the station's details (river, town, area, typical range), a small map of where it is (click it to open the full map there), a graph of the last 48 hours, and a graph of daily maxima you can move a month at a time. Units such as mASD are labelled in plain English.
+- **Patience with the EA**: its requests get 20 seconds, and a timeout, network failure or server error is retried once before an error is shown.
 - **Clear errors**: an unknown station says so, and a service that can't be reached offers Retry.
 
 ## How it fits together
@@ -16,11 +17,11 @@ flowchart LR
   API["River Levels API<br/>/api/v1/stations…"]
   EA["Environment Agency<br/>real-time API"]
   Browser -- "stations, station details,<br/>daily maxima" --> API
-  Browser -- "last seven days<br/>of readings" --> EA
+  Browser -- "last 48 hours<br/>of readings" --> EA
 ```
 
 - The [River Levels API](https://github.com/shane28r/river-levels-api) serves the station list, station details and daily maxima.
-- The last seven days of readings come straight from the Environment Agency's [real-time flood-monitoring API](https://environment.data.gov.uk/flood-monitoring/doc/reference).
+- The last 48 hours of readings come straight from the Environment Agency's [real-time flood-monitoring API](https://environment.data.gov.uk/flood-monitoring/doc/reference).
 - Only `src/api/` talks to either service; a lint rule enforces it.
 
 ## Prerequisites

@@ -12,7 +12,8 @@ export const apiClient = axios.create({
 /** Client for the Environment Agency's real-time flood-monitoring API. */
 export const eaClient = axios.create({
   baseURL: 'https://environment.data.gov.uk/flood-monitoring/',
-  timeout: 10_000,
+  // The EA is sometimes slow, so it gets longer than our own API.
+  timeout: 20_000,
   headers: { Accept: 'application/json' },
 });
 

@@ -15,6 +15,7 @@ import {
 import type { Measure } from '../../types/station';
 import ErrorMessage from '../common/ErrorMessage';
 import LoadingSpinner from '../common/LoadingSpinner';
+import UnitNote from '../common/UnitNote';
 import MonthSelector from './MonthSelector';
 import './DailyReadingsGraph.css';
 
@@ -65,7 +66,10 @@ const DailyReadingsGraph = ({ reference, measure }: DailyReadingsGraphProps) => 
       ...readings.data.map(({ date, maxValue }) => [new Date(`${date}T00:00:00Z`), maxValue]),
     ];
     body = (
-      <Chart chartType="LineChart" width="100%" height="500px" data={data} options={options} />
+      <>
+        <Chart chartType="LineChart" width="100%" height="500px" data={data} options={options} />
+        <UnitNote unit={measure.unit} />
+      </>
     );
   }
 

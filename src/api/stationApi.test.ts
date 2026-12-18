@@ -1,3 +1,4 @@
+import { httpError, networkError } from '../../test/http';
 import { apiClient, eaClient } from './client';
 import { getRecentReadings, RECENT_READINGS_LIMIT } from './floodApi';
 import { getDailyReadings, getStation, getStations } from './stationApi';
@@ -48,6 +49,30 @@ describe('floodApi', () => {
       params: { since: '2026-12-11T10:00:00.000Z', _sorted: true, _limit: RECENT_READINGS_LIMIT },
       signal,
     });
-    expect(RECENT_READINGS_LIMIT).toBeGreaterThanOrEqual(7 * 24 * 12);
+    // 48 hours at one reading every five minutes, within the EA's limit.
+    expect(RECENT_READINGS_LIMIT).toBeGreaterThanOrEqual(48 * 12);
+    expect(RECENT_READINGS_LIMIT).toBeLessThanOrEqual(10_000);
+  });
+
+  it('waits 20 seconds for the EA and 10 for the River Levels API', () => {
+    expect(eaClient.defaults.timeout).toBe(20_000);
+    expect(apiClient.defaults.timeout).toBe(10_000);
+  });
+
+  it('retries a failed EA request once', async () => {
+    const get = vi
+      .spyOn(eaClient, 'get')
+      .mockRejectedValueOnce(networkError())
+      .mockResolvedValue({ data: { items: [{ dateTime: '2026-12-18T09:00:00Z', value: 0.4 }] } });
+    await expect(getRecentReadings('E1', new Date(), signal)).resolves.toEqual([
+      { dateTime: '2026-12-18T09:00:00Z', value: 0.4 },
+    ]);
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a 404 from the EA', async () => {
+    const get = vi.spyOn(eaClient, 'get').mockRejectedValue(httpError(404));
+    await expect(getRecentReadings('E1', new Date(), signal)).rejects.toThrow();
+    expect(get).toHaveBeenCalledTimes(1);
   });
 });

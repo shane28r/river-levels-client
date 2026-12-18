@@ -74,4 +74,16 @@ describe('DailyReadingsGraph', () => {
     render(<DailyReadingsGraph reference="E1" measure={stage} />);
     expect(await screen.findByText('No readings for this period.')).toBeInTheDocument();
   });
+
+  it.each([
+    ['mASD', 'River level (m)', "Measured from the gauge's own zero point"],
+    ['mAOD', 'River level above sea level (m)', 'Measured above Ordnance Datum'],
+  ])('explains %s in plain English', async (unit, title, note) => {
+    vi.spyOn(stationApi, 'getDailyReadings').mockResolvedValue([
+      { date: '2026-12-01', maxValue: 1 },
+    ]);
+    render(<DailyReadingsGraph reference="E1" measure={{ ...stage, unit }} />);
+    expect(await screen.findByText(`chart: ${title}`)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(note))).toBeInTheDocument();
+  });
 });
