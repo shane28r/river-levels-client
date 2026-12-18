@@ -1,0 +1,47 @@
+.station-map {
+  position: relative;
+  height: 90vh;
+  width: 100%;
+}
+
+/* Deck.gl layer is added as an overlay, popup needs to be displayed over it */
+.maplibregl-popup {
+  z-index: 2;
+}
+
+.station-popup {
+  background-color: white;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--primary-blue);
+  z-index: 10;
+}
+
+.station-popup a {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  background-color: var(--primary-blue);
+  color: white;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-base);
+}
+
+.station-popup a:hover {
+  background-color: #3d8fd9;
+  transform: scale(1.05);
+}
+
+.station-popup a:focus {
+  outline: none;
+  border: none;
+}
+.station-map__error {
+  position: absolute;
+  top: var(--spacing-md);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+}

@@ -1,0 +1,29 @@
+.error-message {
+  background-color: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin: var(--spacing-md);
+}
+
+.error-message p {
+  color: var(--error-red);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.error-message button {
+  padding: var(--spacing-xs) var(--spacing-md);
+  background-color: var(--error-red);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.error-message button:hover {
+  background-color: #b71c1c;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}

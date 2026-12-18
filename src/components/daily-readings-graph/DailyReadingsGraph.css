@@ -1,0 +1,48 @@
+.month-selector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: 1em;
+}
+
+.selector-text {
+  font-weight: bold;
+}
+
+.selector-button {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 2em;
+  color: #4facfe;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.selector-button:hover:not(:disabled) {
+  color: #7e57c2;
+}
+
+.selector-button:disabled {
+  color: #cccccc;
+  cursor: default;
+}
+
+.react-datepicker__input-container {
+  display: flex;
+  justify-content: center;
+}
+
+.react-datepicker__input-container input {
+  width: 120px;
+  text-align: center;
+  border: 0;
+}
+
+.react-datepicker-wrapper {
+  width: 120px;
+  display: flex;
+  justify-content: center;
+}

@@ -1,0 +1,108 @@
+.banner {
+  width: 100%;
+  height: 70px;
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #4facfe 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  color: white;
+  font-family: 'Open Sans', sans-serif;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 5px 5px 5px 10px;
+}
+
+.header-text {
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.header-icon {
+  font-size: var(--font-size-xl);
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.wave-container {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 10px;
+  opacity: 0.3;
+  z-index: 0;
+}
+
+.wave-icon {
+  font-size: 2rem;
+  color: white;
+}
+
+.menu {
+  justify-content: right;
+  display: flex;
+  gap: var(--spacing-md);
+  margin-left: auto;
+}
+
+.menu a {
+  color: white;
+  font-family: 'Open Sans', sans-serif;
+  font-size: var(--font-size-lg);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+  font-weight: var(--font-weight-medium);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.menu a:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .banner {
+    height: auto;
+    padding: var(--spacing-sm);
+  }
+
+  .banner-content {
+    flex-direction: column;
+  }
+
+  .header {
+    font-size: var(--font-size-xl);
+  }
+
+  .header-icon {
+    font-size: var(--font-size-lg);
+  }
+
+  .menu {
+    margin-left: 0;
+    margin-top: var(--spacing-sm);
+  }
+
+  .wave-container {
+    display: none;
+  }
+}

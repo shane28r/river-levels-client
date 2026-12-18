@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, type check, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies (fails if package-lock.json is out of date)
+        run: npm ci
+
+      - name: Lint, layer rule and format
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests (100% coverage on pure modules)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Last, so a newly published advisory doesn't hide whether the code itself is green.
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=high

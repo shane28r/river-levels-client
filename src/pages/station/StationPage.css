@@ -1,0 +1,48 @@
+.station-page {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.station-page--message {
+  display: block;
+  text-align: center;
+}
+
+.station-panel {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.station-panel h2 {
+  color: white;
+  background: linear-gradient(to right, #4facfe, #7e57c2);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin: 0;
+}
+
+.station-panel--wide {
+  grid-column: span 2;
+}
+
+.station-panel__message {
+  padding: var(--spacing-md);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .station-page {
+    grid-template-columns: 1fr;
+  }
+
+  .station-panel--wide {
+    grid-column: span 1;
+  }
+}
