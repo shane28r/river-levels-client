@@ -4,6 +4,7 @@ A React app for exploring the Environment Agency's river, groundwater and rainfa
 
 ## Features
 
+- **Station search** on the home page: type two or more letters of a station's name, river, town or reference and pick from the suggestions with the mouse or keyboard (Up, Down, Enter, Escape; `/` jumps to the box). Matching words are highlighted, repeated searches answer at once from an in-page cache, and it works with screen readers.
 - **Map** of every station with a location, each drawn as an icon for what it measures (river level, flow, rainfall or other), with a key. Hover a station to get a link to its page; the link stays open long enough to reach it.
 - **Station page** with the station's details (river, town, area, typical range), a small map of where it is (click it to open the full map there), a graph of the last 48 hours, and a graph of daily maxima you can move a month at a time. Units such as mASD are labelled in plain English.
 - **Patience with the EA**: its requests get 20 seconds, and a timeout, network failure or server error is retried once before an error is shown.
@@ -16,11 +17,11 @@ flowchart LR
   Browser["River Levels client<br/>(this repository)"]
   API["River Levels API<br/>/api/v1/stations…"]
   EA["Environment Agency<br/>real-time API"]
-  Browser -- "stations, station details,<br/>daily maxima" --> API
+  Browser -- "station search, stations,<br/>station details, daily maxima" --> API
   Browser -- "last 48 hours<br/>of readings" --> EA
 ```
 
-- The [River Levels API](https://github.com/shane28r/river-levels-api) serves the station list, station details and daily maxima.
+- The [River Levels API](https://github.com/shane28r/river-levels-api) serves station search, the station list, station details and daily maxima.
 - The last 48 hours of readings come straight from the Environment Agency's [real-time flood-monitoring API](https://environment.data.gov.uk/flood-monitoring/doc/reference).
 - Only `src/api/` talks to either service; a lint rule enforces it.
 

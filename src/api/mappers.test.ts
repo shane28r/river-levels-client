@@ -1,7 +1,9 @@
+import { apiSearchResponse, apiSearchResult } from '../../test/fixtures';
 import {
   toDailyReadings,
   toReadings,
   toStationDetails,
+  toSearchResults,
   toStations,
   type ApiDailyReadings,
   type ApiStationDetails,
@@ -137,5 +139,59 @@ describe('toReadings', () => {
       { dateTime: '2026-01-02T00:00:00Z', value: 1 },
       { dateTime: '2026-01-02T00:15:00Z', value: 2 },
     ]);
+  });
+});
+
+describe('toSearchResults', () => {
+  it('maps every field in order, with the type from the first measure', () => {
+    expect(toSearchResults(apiSearchResponse)).toEqual({
+      query: 'wye ross',
+      total: 2,
+      suggestions: [
+        {
+          reference: '055002',
+          label: 'Ross-on-Wye',
+          town: 'Ross-on-Wye',
+          riverName: 'River Wye',
+          stationType: 'level',
+          matchedOn: 'riverName',
+        },
+        {
+          reference: 'R1',
+          label: 'Ross Rain Gauge',
+          town: null,
+          riverName: null,
+          stationType: 'other',
+          matchedOn: 'label',
+        },
+      ],
+    });
+  });
+
+  it.each([
+    ['reference', 'reference'],
+    ['label', 'label'],
+    ['town', 'town'],
+    ['river_name', 'riverName'],
+  ] as const)('maps matched_on %s to %s', (raw, mapped) => {
+    const result = toSearchResults({
+      ...apiSearchResponse,
+      results: [
+        {
+          ...apiSearchResult,
+          matched_on: raw,
+          measures: [{ id: 'm', parameter: 'rainfall', qualifier: null }],
+        },
+      ],
+    });
+    expect(result.suggestions[0]).toMatchObject({ matchedOn: mapped, stationType: 'rainfall' });
+  });
+
+  it('maps an empty result', () => {
+    expect(toSearchResults({ query: 'zz', limit: 8, total: 0, results: [] })).toEqual({
+      query: 'zz',
+      total: 0,
+      suggestions: [],
+    });
   });
 });

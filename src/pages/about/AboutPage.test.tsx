@@ -15,6 +15,11 @@ describe('AboutPage', () => {
     }
   });
 
+  it('mentions the station search', () => {
+    const { container } = render(<AboutPage />);
+    expect(container.textContent).toContain('search box on the home page');
+  });
+
   it('says 48 hours and links to no repository', () => {
     const { container } = render(<AboutPage />);
     expect(container.textContent).toContain('last 48 hours');

@@ -1,4 +1,6 @@
+import { stationTypeOf } from '../lib/stationTypes';
 import type { DailyReading, Reading } from '../types/reading';
+import type { MatchedField, SearchResults } from '../types/search';
 import type { Measure, Station, StationDetails } from '../types/station';
 
 // Raw responses from the River Levels API. They are mapped to the app's own types below.
@@ -56,6 +58,25 @@ export interface ApiDailyReadings {
   measures: ApiDailyMeasure[];
 }
 
+interface ApiSearchResult {
+  reference: string;
+  label: string;
+  town: string | null;
+  river_name: string | null;
+  /** Not used: the suggestion doesn't show it and the station page loads its own. */
+  location: ApiLocation | null;
+  measures: ApiMeasure[];
+  matched_on: 'reference' | 'label' | 'town' | 'river_name';
+}
+
+/** Response of `GET /search/stations`. */
+export interface ApiSearchResponse {
+  query: string;
+  limit: number;
+  total: number;
+  results: ApiSearchResult[];
+}
+
 /** Response of the Environment Agency's `/id/measures/{id}/readings`. */
 export interface EaReadings {
   items: { dateTime: string; value: number }[];
@@ -109,3 +130,24 @@ export const toReadings = (raw: EaReadings): Reading[] =>
   raw.items
     .map(({ dateTime, value }) => ({ dateTime, value }))
     .sort((a, b) => Date.parse(a.dateTime) - Date.parse(b.dateTime));
+
+const MATCHED_FIELDS: Record<ApiSearchResult['matched_on'], MatchedField> = {
+  reference: 'reference',
+  label: 'label',
+  town: 'town',
+  river_name: 'riverName',
+};
+
+/** Search results in the API's order (best first). */
+export const toSearchResults = (raw: ApiSearchResponse): SearchResults => ({
+  query: raw.query,
+  total: raw.total,
+  suggestions: raw.results.map((result) => ({
+    reference: result.reference,
+    label: result.label,
+    town: result.town,
+    riverName: result.river_name,
+    stationType: stationTypeOf(result.measures[0]?.parameter),
+    matchedOn: MATCHED_FIELDS[result.matched_on],
+  })),
+});

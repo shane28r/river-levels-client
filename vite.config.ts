@@ -7,6 +7,7 @@ const fullyCovered = [
   'src/api/measures.ts',
   'src/api/errors.ts',
   'src/api/retry.ts',
+  'src/api/searchApi.ts',
   'src/lib/**',
 ];
 const full = { lines: 100, branches: 100, functions: 100, statements: 100 };
