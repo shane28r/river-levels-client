@@ -9,7 +9,8 @@ const AboutPage = () => (
     <div className="about-content">
       <h1>About River Levels</h1>
       <p>
-        River Levels shows the Environment Agency&apos;s monitoring stations on a map. Each
+        River Levels finds the Environment Agency&apos;s monitoring stations by name, river, town or
+        reference from the search box on the home page, and shows them all on a map. Each
         station&apos;s page lists its details, plots its readings over the last 48 hours, and plots
         the highest reading of each day over a 12-month window that you can move back to January
         2022.

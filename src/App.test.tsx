@@ -6,7 +6,7 @@ vi.mock('./components/station-map/StationMap', () => ({ default: () => <div>stat
 
 describe('App', () => {
   it.each([
-    ['/', 'Welcome to River Levels'],
+    ['/', 'Find a river level station'],
     ['/about', 'About River Levels'],
   ])('renders %s', (path, heading) => {
     window.history.pushState({}, '', path);

@@ -10,6 +10,7 @@ import { getStations } from '../../api/stationApi';
 import { useApiRequest } from '../../hooks/useApiRequest';
 import { useHoverPopup } from '../../hooks/useHoverPopup';
 import { MAP_STYLE_URL, STATION_ZOOM } from '../../lib/mapView';
+import { stationUrl } from '../../lib/routes';
 import { STATION_TYPES, stationTypeOf, type StationType } from '../../lib/stationTypes';
 import type { Station } from '../../types/station';
 import ErrorMessage from '../common/ErrorMessage';
@@ -115,9 +116,7 @@ const StationMap = () => {
             closeOnClick={false}
           >
             <div className="station-popup" {...popupHandlers}>
-              <Link to={`/station?ref=${encodeURIComponent(hovered.reference)}`}>
-                {hovered.label}
-              </Link>
+              <Link to={stationUrl(hovered.reference)}>{hovered.label}</Link>
             </div>
           </Popup>
         )}
