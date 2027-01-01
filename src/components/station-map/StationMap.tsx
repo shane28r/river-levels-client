@@ -9,7 +9,7 @@ import { problemMessage } from '../../api/errors';
 import { getStations } from '../../api/stationApi';
 import { useApiRequest } from '../../hooks/useApiRequest';
 import { useHoverPopup } from '../../hooks/useHoverPopup';
-import { MAP_STYLE_URL, STATION_ZOOM } from '../../lib/mapView';
+import { MAP_STYLE_URL, MAP_WORKER_URL, STATION_ZOOM } from '../../lib/mapView';
 import { stationUrl } from '../../lib/routes';
 import { STATION_TYPES, stationTypeOf, type StationType } from '../../lib/stationTypes';
 import type { Station } from '../../types/station';
@@ -103,6 +103,7 @@ const StationMap = () => {
       <Map
         initialViewState={initialView}
         mapStyle={MAP_STYLE_URL}
+        workerUrl={MAP_WORKER_URL}
         cursor={hovered ? 'pointer' : 'grab'}
       >
         <DeckGLOverlay layers={[layer]} />
