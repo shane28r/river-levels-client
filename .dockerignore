@@ -1,0 +1,12 @@
+# Leave everything out, then allow what the build needs. A .env file can't get in by accident.
+*
+!package.json
+!package-lock.json
+!vite.config.ts
+!tsconfig*.json
+!index.html
+!public
+!src
+!docker/nginx.conf.template
+**/.DS_Store
+**/.env*

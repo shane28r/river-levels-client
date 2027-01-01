@@ -1,7 +1,7 @@
 import { Map, Marker } from '@vis.gl/react-maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Link } from 'react-router';
-import { MAP_STYLE_URL, mapLinkFor } from '../../lib/mapView';
+import { MAP_STYLE_URL, MAP_WORKER_URL, mapLinkFor } from '../../lib/mapView';
 import { STATION_TYPES, type StationType } from '../../lib/stationTypes';
 import './LocationMap.css';
 
@@ -21,6 +21,7 @@ const LocationMap = ({ lat, lon, label, type }: LocationMapProps) => (
     <Map
       initialViewState={{ latitude: lat, longitude: lon, zoom: LOCATION_ZOOM }}
       mapStyle={MAP_STYLE_URL}
+      workerUrl={MAP_WORKER_URL}
       interactive={false}
       attributionControl={{ compact: true }}
     >

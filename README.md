@@ -29,6 +29,8 @@ flowchart LR
 
 - Node.js `^20.19` or `>=22.12` (`.nvmrc` says 22, so `nvm use` picks it).
 - The River Levels API running locally. See its README to start it; by default it listens on `http://localhost:8000`.
+- [Docker](https://docs.docker.com/get-docker/), only to build the [Docker image](#docker-image).
+- [uv](https://docs.astral.sh/uv/), only to run the image release script's tests.
 
 ## Getting started
 
@@ -48,21 +50,22 @@ cp .env.example .env.local
 
 `.env.local` is ignored by git.
 
-**CORS.** The API allows requests from `http://localhost:5173` by default, so no change is needed for local development. The dev server refuses to start on any other port for that reason. If you serve the client from another origin, add it to the API's `RIVER_LEVELS_CORS_ORIGINS` setting, for example `RIVER_LEVELS_CORS_ORIGINS='["https://rivers.example.com"]'`.
+**CORS.** The API allows requests from `http://localhost:5173` by default, so no change is needed for local development. The dev server refuses to start on any other port for that reason. The [Docker image](#docker-image) needs no CORS setting. If you serve the client from another origin some other way, add it to the API's `RIVER_LEVELS_CORS_ORIGINS` setting, for example `RIVER_LEVELS_CORS_ORIGINS='["https://rivers.example.com"]'`.
 
 ## Scripts
 
-| Script               | What it does                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| `npm run dev`        | Start the development server on port 5173                       |
-| `npm run build`      | Type check and build for production into `dist/`                |
-| `npm run preview`    | Serve the production build on port 4173                         |
-| `npm run lint`       | ESLint (including the layer rule) and the Prettier format check |
-| `npm run format`     | Apply ESLint fixes and Prettier formatting                      |
-| `npm run typecheck`  | TypeScript in strict mode                                       |
-| `npm test`           | Run the tests once, with coverage                               |
-| `npm run test:watch` | Run the tests on every change                                   |
-| `npm run check`      | Everything CI runs: lint, type check, tests, build              |
+| Script                 | What it does                                                    |
+| ---------------------- | --------------------------------------------------------------- |
+| `npm run dev`          | Start the development server on port 5173                       |
+| `npm run build`        | Type check and build for production into `dist/`                |
+| `npm run preview`      | Serve the production build on port 4173                         |
+| `npm run lint`         | ESLint (including the layer rule) and the Prettier format check |
+| `npm run format`       | Apply ESLint fixes and Prettier formatting                      |
+| `npm run typecheck`    | TypeScript in strict mode                                       |
+| `npm test`             | Run the tests once, with coverage                               |
+| `npm run test:watch`   | Run the tests on every change                                   |
+| `npm run test:release` | Test the image release script (needs `uv`)                      |
+| `npm run check`        | Lint, type check, tests and build, as CI does                   |
 
 ## Project structure
 
@@ -77,6 +80,8 @@ src/
 ├── App.tsx       Routes
 └── main.tsx      Entry point
 test/             Test setup and shared fixtures
+docker/           nginx settings for the Docker image
+scripts/          The image release script, which the GitHub workflows run
 ```
 
 ## Testing and CI
@@ -88,7 +93,69 @@ Two rules are enforced, as in the API:
 - **Coverage**: the pure modules (`src/api/mappers.ts`, `measures.ts`, `errors.ts` and `src/lib/`) must stay at 100% coverage, or `npm test` fails.
 - **Layers**: code outside `src/api/` may not import `axios` or call `fetch`, or `npm run lint` fails.
 
-GitHub Actions runs lint, type check, tests, build and `npm audit` (shipped dependencies, high or critical) on every push and pull request. Dependabot proposes dependency updates weekly.
+GitHub Actions runs lint, type check, tests, build and `npm audit` (shipped dependencies, high or critical) on every push and pull request. Pull requests also build and check the [Docker image](#docker-image), and merges to `main` publish it. Dependabot proposes dependency updates weekly.
+
+## Docker image
+
+### Build and run it
+
+With the API running on your machine on port 8000:
+
+```bash
+docker build --provenance=false --sbom=false -t river-levels-client .
+docker run --rm -p 8080:8080 -e API_ORIGIN=http://host.docker.internal:8000 river-levels-client
+```
+
+Then open <http://localhost:8080>. The image holds the built site and nginx, which runs as a non-root user on port 8080. `GET /health` shows which build is running, such as `"version": "0.1.0-42"`.
+
+### How it finds the API
+
+Vite fixes the API's address when it builds the site, but promoting an image doesn't rebuild it. So the site in the image calls `/api/v1/` on whichever server it came from, and nginx passes everything under `/api/` on to the API. The browser only ever talks to one address, so CORS isn't involved.
+
+| Variable     | Default           | Meaning                                                                                      |
+| ------------ | ----------------- | -------------------------------------------------------------------------------------------- |
+| `API_ORIGIN` | `http://api:8000` | Where nginx finds the API, with no path. The default is a Docker Compose service named `api` |
+
+The client starts without the API, and finds it again after its container is replaced. Until then, requests for data get a `502`. `VITE_API_URL` has no effect on the image.
+
+### Tags
+
+Every merge to `main` that passes the checks publishes an ARM image to `river-levels/client` in Amazon ECR. Pull requests build and check the image, but don't publish it.
+
+| Tag           | Moves?          | Meaning                                                                                   |
+| ------------- | --------------- | ----------------------------------------------------------------------------------------- |
+| `0.1.0-42`    | No              | The version in `package.json`, and the CI run that built it. The one to quote and promote |
+| `sha-3f2a1c9` | No              | The commit it was built from                                                              |
+| `latest`      | On every merge  | The newest build that passed the checks                                                   |
+| `stable`      | Only by Promote | The build a server should run                                                             |
+
+The CI run's summary page lists the tags it published. Build numbers have gaps, because pull requests and branches use them too. The API uses the same scheme, and its [ADR 0007](https://github.com/shane28r/river-levels-api/blob/main/docs/adr/0007-image-tags-and-promotion.md) gives the reasons. The two are versioned and promoted separately.
+
+### Bump the version
+
+In the pull request, run one of these and commit `package.json` and `package-lock.json`:
+
+```bash
+npm version patch --no-git-tag-version   # a fix
+npm version minor --no-git-tag-version   # a feature
+```
+
+If you forget, the build number still makes the tag new.
+
+### Promote and roll back
+
+1. On GitHub, open **Actions**, then **Promote**, then **Run workflow**.
+2. Leave the branch as `main`, type the version and build, such as `0.1.0-42`, and run it.
+
+`stable` moves to that image, with nothing rebuilt. The summary shows which version was `stable` before. To roll back, run it again with that one. An unknown version fails and leaves `stable` where it was.
+
+### GitHub settings
+
+| Setting          | Where                                                                  | Value                           |
+| ---------------- | ---------------------------------------------------------------------- | ------------------------------- |
+| `AWS_ACCOUNT_ID` | **Settings → Secrets and variables → Actions**, as a repository secret | The 12-digit AWS account number |
+
+No AWS key is stored. GitHub logs in for a short time through a role that only the `main` branches of this repository and the API's can use. The role and the image repository are set up in the separate `river-levels-infra` repository, which has to be applied first.
 
 ## Data and attribution
 
