@@ -3,7 +3,7 @@ import { Chart } from 'react-google-charts';
 import { problemMessage } from '../../api/errors';
 import { getDailyReadings } from '../../api/stationApi';
 import { useApiRequest } from '../../hooks/useApiRequest';
-import { valueAxisTitle } from '../../lib/axis';
+import { PLOT_MARGINS, valueAxisTitle } from '../../lib/axis';
 import {
   EARLIEST_START,
   canShift,
@@ -41,7 +41,7 @@ const DailyReadingsGraph = ({ reference, measure }: DailyReadingsGraphProps) => 
       hAxis: { format: 'MMM yy' },
       vAxis: { title: valueAxisTitle('Daily maximum', measure.unit) },
       legend: 'none',
-      chartArea: { width: '90%', height: '85%' },
+      chartArea: { ...PLOT_MARGINS, height: '85%' },
       series: { 0: { color: '#7e57c2' } },
     }),
     [measure.unit],
