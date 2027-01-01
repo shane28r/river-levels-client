@@ -4,7 +4,7 @@ import { Chart } from 'react-google-charts';
 import { problemMessage } from '../../api/errors';
 import { getRecentReadings } from '../../api/floodApi';
 import { useApiRequest } from '../../hooks/useApiRequest';
-import { valueAxisTitle } from '../../lib/axis';
+import { PLOT_MARGINS, valueAxisTitle } from '../../lib/axis';
 import type { Measure } from '../../types/station';
 import ErrorMessage from '../common/ErrorMessage';
 import LoadingSpinner from '../common/LoadingSpinner';
@@ -31,7 +31,7 @@ const CurrentReadingsGraph = ({ measure }: CurrentReadingsGraphProps) => {
       hAxis: { format: 'dd/MM HH:mm' },
       vAxis: { title: valueAxisTitle('Reading', measure.unit) },
       legend: 'none',
-      chartArea: { width: '85%', height: '80%' },
+      chartArea: { ...PLOT_MARGINS, height: '80%' },
       series: { 0: { color: '#7e57c2' } },
     }),
     [measure.unit],

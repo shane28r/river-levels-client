@@ -11,3 +11,9 @@ export const valueAxisTitle = (label: string, unit: string | null): string => {
   }
   return info.axisTitle ?? `${label} (${info.symbol})`;
 };
+
+/**
+ * Side margins of a graph's plot area, in pixels. Fixed, not a share of the width, so that
+ * value labels such as 0.285 or 123.456 fit on a narrow graph instead of being cut to "0…".
+ */
+export const PLOT_MARGINS = { left: 88, right: 32 };
